@@ -1,0 +1,13 @@
+node_modules/
+npm-debug.log*
+.DS_Store
+*.tgz
+.env
+.env.local
+
+# Reports generated during local testing
+bruno-reports/
+coverage/
+
+# IMPORTANT: do NOT ignore dist/ — GitHub Actions loads the bundled output
+# directly from the repo, so it must be committed.

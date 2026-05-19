@@ -1,0 +1,45 @@
+# Copy this file to .github/workflows/bruno-api-tests.yml in your repo,
+# then adjust `collection` and `global-env` to match your workspace.
+
+name: Bruno API Tests
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  # Needed if you want PR annotations to appear:
+  checks: write
+  pull-requests: write
+
+jobs:
+  bruno-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Run Bruno collection
+        id: bruno
+        uses: usebruno/bruno-action@v1
+        with:
+          collection: collections/bruno-automation-demo
+          workspace: .
+          global-env: ci
+          tags: smoke,workflow,release-gate
+          env-vars: |
+            platform_name=GitHub Actions
+            build_id=${{ github.run_id }}
+            commit_sha=${{ github.sha }}
+
+      - name: Show summary numbers
+        if: always()
+        run: |
+          echo "Passed:  ${{ steps.bruno.outputs.passed }}"
+          echo "Failed:  ${{ steps.bruno.outputs.failed }}"
+          echo "Total:   ${{ steps.bruno.outputs.total }}"
+          echo "JUnit:   ${{ steps.bruno.outputs.report-junit }}"

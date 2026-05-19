@@ -1,0 +1,24 @@
+# Run the same collection against multiple environments in parallel.
+
+name: Bruno API Tests (Matrix)
+
+on:
+  schedule:
+    - cron: '0 6 * * *'
+  workflow_dispatch:
+
+jobs:
+  bruno:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        env: [staging, prod-readonly]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: usebruno/bruno-action@v1
+        with:
+          collection: ./api-tests
+          global-env: ${{ matrix.env }}
+          tags: smoke,regression
+          artifact-name: bruno-report-${{ matrix.env }}-${{ github.run_id }}

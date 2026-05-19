@@ -1,0 +1,158 @@
+name: 'Bruno API Tests'
+description: 'Run Bruno API collections in CI with PR annotations, Job Summary, JUnit/HTML/JSON reports, and artifact upload.'
+author: 'Bruno (usebruno.com)'
+
+branding:
+  icon: 'send'
+  color: 'orange'
+
+inputs:
+  # ---- Collection ----
+  collection:
+    description: 'Path to the Bruno collection directory (relative to the repository root).'
+    required: true
+  workspace:
+    description: 'Path to the Bruno workspace root, if the collection is not at the workspace root. Passed to bru as --workspace-path.'
+    required: false
+  env:
+    description: 'Collection-level environment name (--env).'
+    required: false
+  global-env:
+    description: 'Workspace-level / global environment name (--global-env).'
+    required: false
+  env-file:
+    description: 'Path to a .bru or .json environment file (--env-file).'
+    required: false
+  env-vars:
+    description: |
+      Newline-separated KEY=VALUE pairs to override environment variables.
+      Each line becomes a separate --env-var flag. Values may contain '='.
+    required: false
+
+  # ---- Filtering & execution ----
+  tags:
+    description: 'Comma-separated tags to include (--tags).'
+    required: false
+  exclude-tags:
+    description: 'Comma-separated tags to exclude (--exclude-tags).'
+    required: false
+  bail:
+    description: 'Stop execution after the first failure (--bail).'
+    required: false
+    default: 'false'
+  parallel:
+    description: 'Run requests in parallel (--parallel).'
+    required: false
+    default: 'false'
+  iterations:
+    description: 'Number of times to run the collection (--iteration-count).'
+    required: false
+  data-file:
+    description: 'Path to a .csv or .json data file for data-driven runs. Routed to --csv-file-path or --json-file-path based on extension.'
+    required: false
+  delay:
+    description: 'Delay between each request in milliseconds (--delay).'
+    required: false
+  tests-only:
+    description: 'Only run requests that have tests or active assertions (--tests-only).'
+    required: false
+    default: 'false'
+
+  # ---- Security / sandbox ----
+  sandbox:
+    description: 'JavaScript sandbox mode: "safe" (default in CLI v3+) or "developer".'
+    required: false
+    default: 'safe'
+  ca-cert-content:
+    description: 'Raw CA certificate content. Written to a temp file and passed as --cacert. Pass via secrets.'
+    required: false
+  client-cert-config-content:
+    description: 'Raw client certificate config JSON content. Written to a temp file and passed as --client-cert-config. Pass via secrets.'
+    required: false
+  ignore-truststore:
+    description: 'Use only the provided CA cert and ignore the default truststore (--ignore-truststore).'
+    required: false
+    default: 'false'
+  insecure:
+    description: 'Allow insecure server connections (--insecure). Do not use in production.'
+    required: false
+    default: 'false'
+  disable-cookies:
+    description: 'Disable cookie persistence between requests (--disable-cookies).'
+    required: false
+    default: 'false'
+  noproxy:
+    description: 'Disable all proxy settings (--noproxy).'
+    required: false
+    default: 'false'
+
+  # ---- CLI ----
+  cli-version:
+    description: 'Version of @usebruno/cli to install (e.g. "latest", "3.0.0", "^3").'
+    required: false
+    default: 'latest'
+
+  # ---- Reporting ----
+  reporters:
+    description: 'Comma-separated list of reporters to generate: html, junit, json. Defaults to all three.'
+    required: false
+    default: 'html,junit,json'
+  reports-path:
+    description: 'Directory to write reports to.'
+    required: false
+    default: 'bruno-reports'
+  skip-headers:
+    description: 'Space- or comma-separated list of header names to omit from reports. Defaults to common auth headers to reduce accidental secret exposure in artifacts.'
+    required: false
+    default: 'Authorization Cookie X-API-Key X-Auth-Token'
+  skip-all-headers:
+    description: 'Strip all headers from reports (--reporter-skip-all-headers).'
+    required: false
+    default: 'false'
+  skip-body:
+    description: 'Omit request and response bodies from reports (--reporter-skip-body).'
+    required: false
+    default: 'false'
+
+  # ---- GitHub integration ----
+  annotate:
+    description: 'Emit ::error:: annotations for failed requests/assertions so they appear inline on the PR.'
+    required: false
+    default: 'true'
+  job-summary:
+    description: 'Write a markdown summary to $GITHUB_STEP_SUMMARY.'
+    required: false
+    default: 'true'
+  upload-artifact:
+    description: 'Upload generated reports as a workflow artifact.'
+    required: false
+    default: 'true'
+  artifact-name:
+    description: 'Name for the uploaded artifact. Defaults to bruno-report-<run_id>.'
+    required: false
+  fail-on-failure:
+    description: 'Fail the workflow step when any request/assertion fails. Set to false to collect results without failing the build.'
+    required: false
+    default: 'true'
+
+outputs:
+  passed:
+    description: 'Number of requests that passed.'
+  failed:
+    description: 'Number of requests that failed.'
+  total:
+    description: 'Total number of requests executed.'
+  duration-ms:
+    description: 'Total run duration in milliseconds (sum of request response times).'
+  exit-code:
+    description: 'Raw exit code from bru run.'
+  report-html:
+    description: 'Path to the generated HTML report (if enabled).'
+  report-junit:
+    description: 'Path to the generated JUnit XML report (if enabled).'
+  report-json:
+    description: 'Path to the generated JSON report (if enabled).'
+
+runs:
+  using: 'node20'
+  main: 'dist/index.js'
